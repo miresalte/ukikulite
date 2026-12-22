@@ -1,24 +1,29 @@
 package knf.kuma.player
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import knf.kuma.databinding.ActivityBrowserBinding
+import knf.kuma.lite.LiteWebViewClient
 import org.jetbrains.anko.longToast
 
 class WebPlayerActivity : AppCompatActivity() {
+    private var touched = false
     val binding by lazy { ActivityBrowserBinding.inflate(layoutInflater) }
 
+    @SuppressLint("ClickableViewAccessibility", "SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
@@ -38,7 +43,15 @@ class WebPlayerActivity : AppCompatActivity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
             }
-            webViewClient = object : WebViewClient() {
+            setOnTouchListener { _, event ->
+                if (event.action == MotionEvent.ACTION_DOWN) touched = true
+                false
+            }
+            webViewClient = object : LiteWebViewClient() {
+                // Android 5 y 6: se permiten las redirecciones del sitio y, tras el primer toque, se frena la publicidad.
+                @Deprecated("Deprecated in Java")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = touched
+
                 @Deprecated("Deprecated in Java")
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
@@ -53,6 +66,7 @@ class WebPlayerActivity : AppCompatActivity() {
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     binding.loading.isVisible = false
+                    Log.i("UkikuWeb", "Pagina lista: ${url?.toUri()?.host}")
                 }
             }
             //loadUrl(intent.dataString?:"about:blank")

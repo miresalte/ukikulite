@@ -5,18 +5,41 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import knf.kuma.R
+import okhttp3.internal.tls.OkHostnameVerifier
 import java.security.KeyStore
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 
 /** Agrega certificados raiz modernos a los del sistema en Android 5 a 7. La validacion sigue activa. */
 object ModernRoots {
+    @Volatile
+    private var factory: SSLSocketFactory? = null
+
+    /**
+     * Para el WebView, que solo conoce los certificados del sistema. Repite la conexion validando la cadena
+     * y el nombre del servidor con las raices modernas, y exige que el certificado sea el mismo que vio el WebView.
+     * Hace red: no llamar desde el hilo principal.
+     */
+    fun isTrusted(host: String, port: Int, seen: X509Certificate): Boolean = try {
+        val socket = factory?.createSocket(host, port) as? SSLSocket
+        socket?.use {
+            it.soTimeout = 10_000
+            it.startHandshake()
+            OkHostnameVerifier.verify(host, it.session) && it.session.peerCertificates.firstOrNull() == seen
+        } ?: false
+    } catch (e: Exception) {
+        Log.w("UkikuLite", "Certificado no valido en $host: ${e.message}")
+        false
+    }
+
     fun install(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return
         try {
@@ -27,6 +50,7 @@ object ModernRoots {
             }
             val ssl = SSLContext.getInstance("TLS")
             ssl.init(null, arrayOf<TrustManager>(Both(managerFor(null), managerFor(store))), null)
+            factory = ssl.socketFactory
             HttpsURLConnection.setDefaultSSLSocketFactory(ssl.socketFactory)
             Log.i("UkikuLite", "Certificados raiz agregados: ${store.size()}")
         } catch (e: Exception) {
