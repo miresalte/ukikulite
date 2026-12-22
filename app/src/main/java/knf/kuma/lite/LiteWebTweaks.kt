@@ -12,8 +12,8 @@ import androidx.webkit.WebViewFeature
  * Quita efectos visuales caros de las paginas con reproductor web. Medido en la Lenovo Tab 2 A7-30HC:
  * un desenfoque a pantalla completa sobre un video de 720p baja el dibujo de 24 a 2 cuadros por segundo.
  *
- * El WebView 95 (el ultimo para Android 5) no admite DOCUMENT_START_SCRIPT, asi que alli solo se alcanza
- * la pagina principal, no los marcos de otros dominios.
+ * El WebView 95 (el ultimo para Android 5) no admite DOCUMENT_START_SCRIPT y alli solo se alcanza la pagina
+ * principal. Por eso se abre directamente el marco del reproductor cuando ocupa toda la pantalla.
  */
 object LiteWebTweaks {
     private const val SCRIPT = """
@@ -57,15 +57,22 @@ object LiteWebTweaks {
 })();
 """
 
-    // Anota si el video vive en un marco de otro dominio, donde este respaldo no llega.
+    // Si la pagina solo envuelve un reproductor de otro dominio a pantalla completa, se navega a el:
+    // asi el video queda en la pagina principal, donde si se pueden quitar los efectos.
     private const val MARCOS = """
-setTimeout(function () {
-  var f = [].map.call(document.querySelectorAll('iframe'), function (e) {
-    var h = ''; try { h = new URL(e.src).hostname; } catch (x) {}
-    return h + ' ' + e.offsetWidth + 'x' + e.offsetHeight;
-  });
-  console.log('LITE pagina ' + location.hostname + ' video=' + document.querySelectorAll('video').length + ' marcos=' + f.join(', '));
-}, 6000);
+(function () {
+  if (window.__liteMarco) return; window.__liteMarco = true;
+  var tries = 0, timer = setInterval(function () {
+    if (++tries > 20 || document.querySelector('video')) { clearInterval(timer); return; }
+    var big = [].filter.call(document.querySelectorAll('iframe'), function (e) {
+      return /^https:/.test(e.src) && e.offsetWidth >= innerWidth * 0.9 && e.offsetHeight >= innerHeight * 0.9;
+    });
+    if (big.length !== 1) return;
+    clearInterval(timer);
+    console.log('LITE abre marco ' + new URL(big[0].src).hostname);
+    location.href = big[0].src;
+  }, 500);
+})();
 """
 
     @SuppressLint("RequiresFeature")
