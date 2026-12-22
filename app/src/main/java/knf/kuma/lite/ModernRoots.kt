@@ -6,10 +6,12 @@ import android.os.Build
 import android.util.Log
 import knf.kuma.R
 import okhttp3.internal.tls.OkHostnameVerifier
+import java.net.URL
 import java.security.KeyStore
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
@@ -22,6 +24,14 @@ import javax.net.ssl.X509TrustManager
 object ModernRoots {
     @Volatile
     private var factory: SSLSocketFactory? = null
+
+    /** Conexion HTTPS que valida con las raices del sistema mas las modernas. */
+    fun open(url: String): HttpsURLConnection = (URL(url).openConnection() as HttpsURLConnection).apply {
+        factory?.let { sslSocketFactory = it }
+        hostnameVerifier = HostnameVerifier { host, session -> OkHostnameVerifier.verify(host, session) }
+        connectTimeout = 10_000
+        readTimeout = 10_000
+    }
 
     /**
      * Para el WebView, que solo conoce los certificados del sistema. Repite la conexion validando la cadena

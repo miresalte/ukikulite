@@ -7,13 +7,14 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import knf.kuma.BuildConfig
 
 /**
  * Quita efectos visuales caros de las paginas con reproductor web. Medido en la Lenovo Tab 2 A7-30HC:
  * un desenfoque a pantalla completa sobre un video de 720p baja el dibujo de 24 a 2 cuadros por segundo.
  *
  * El WebView 95 (el ultimo para Android 5) no admite DOCUMENT_START_SCRIPT y alli solo se alcanza la pagina
- * principal. Por eso se abre directamente el marco del reproductor cuando ocupa toda la pantalla.
+ * principal. Dentro de los marcos actua LiteWebViewClient, que limpia las hojas de estilo.
  */
 object LiteWebTweaks {
     private const val SCRIPT = """
@@ -21,7 +22,8 @@ object LiteWebTweaks {
   if (window.__lite) return; window.__lite = true;
   var css = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;' +
     'filter:none!important;box-shadow:none!important;text-shadow:none!important;mix-blend-mode:normal!important;' +
-    'animation:none!important;transition:none!important;will-change:auto!important}';
+    'animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;' +
+    'transition-duration:0s!important;transition-delay:0s!important;will-change:auto!important}';
   function heavy() {
     var n = {filtro: 0, mezcla: 0, capas: 0};
     document.querySelectorAll('*').forEach(function (e) {
@@ -57,26 +59,9 @@ object LiteWebTweaks {
 })();
 """
 
-    // Si la pagina solo envuelve un reproductor de otro dominio a pantalla completa, se navega a el:
-    // asi el video queda en la pagina principal, donde si se pueden quitar los efectos.
-    private const val MARCOS = """
-(function () {
-  if (window.__liteMarco) return; window.__liteMarco = true;
-  var tries = 0, timer = setInterval(function () {
-    if (++tries > 20 || document.querySelector('video')) { clearInterval(timer); return; }
-    var big = [].filter.call(document.querySelectorAll('iframe'), function (e) {
-      return /^https:/.test(e.src) && e.offsetWidth >= innerWidth * 0.9 && e.offsetHeight >= innerHeight * 0.9;
-    });
-    if (big.length !== 1) return;
-    clearInterval(timer);
-    console.log('LITE abre marco ' + new URL(big[0].src).hostname);
-    location.href = big[0].src;
-  }, 500);
-})();
-"""
-
     @SuppressLint("RequiresFeature")
     fun install(webView: WebView) {
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                 if (message.message().startsWith("LITE")) Log.i("UkikuWeb", message.message())
@@ -92,6 +77,6 @@ object LiteWebTweaks {
 
     /** Respaldo para WebView antiguos: se llama al terminar de cargar cada pagina. */
     fun onPageFinished(webView: WebView?) {
-        webView?.evaluateJavascript(SCRIPT + MARCOS, null)
+        webView?.evaluateJavascript(SCRIPT, null)
     }
 }
