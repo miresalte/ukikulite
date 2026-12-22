@@ -6,7 +6,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
 import com.google.android.gms.security.ProviderInstaller
-import knf.kuma.lite.CrashLog
+import knf.kuma.lite.ModernRoots
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.DesignUtils
 import knf.kuma.commons.PicassoSingle
@@ -100,6 +100,8 @@ class TVMain : TVBaseActivity(), TVServersFactory.ServersInterface, UpdateChecke
                 PrefsUtil.spErrorType = "Error desconocido: ${e.message}"
                 e.printStackTrace()
             }
+            // Play Services reemplaza la fabrica SSL: se vuelven a agregar los certificados raiz.
+            ModernRoots.install(this@TVMain)
             if (!PrefsUtil.isSecurityUpdated) {
                 PrefsUtil.spProtectionEnabled = true
                 //Toaster.toastLong("Proteccion de SP reactivada")

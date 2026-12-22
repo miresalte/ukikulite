@@ -7,7 +7,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
 import com.google.android.gms.security.ProviderInstaller
-import knf.kuma.lite.CrashLog
+import knf.kuma.lite.ModernRoots
 import knf.kuma.achievements.AchievementManager
 import knf.kuma.ads.SubscriptionReceiver
 import knf.kuma.commons.BypassUtil
@@ -110,6 +110,8 @@ class SplashActivity : GenericActivity() {
                 PrefsUtil.spErrorType = "Error desconocido: ${e.message}"
                 e.printStackTrace()
             }
+            // Play Services reemplaza la fabrica SSL: se vuelven a agregar los certificados raiz.
+            ModernRoots.install(this@SplashActivity)
             if (!PrefsUtil.isSecurityUpdated) {
                 PrefsUtil.spProtectionEnabled = true
                 Toaster.toastLong("Proteccion de SP reactivada")
