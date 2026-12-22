@@ -8,6 +8,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.net.toUri
+import java.io.ByteArrayInputStream
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import kotlin.concurrent.thread
@@ -15,13 +16,23 @@ import kotlin.concurrent.thread
 /**
  * WebViewClient para Android 5 a 7:
  * - acepta un sitio solo si su certificado es valido con las raices modernas;
+ * - bloquea la publicidad de terceros (LiteAdFilter);
  * - quita de las hojas de estilo la mezcla y el desenfoque de capas, que frenan el video.
  *   En Byse, una textura con mix-blend-mode sobre el video bajaba el dibujo de 24 a 10 cuadros por segundo.
  */
 open class LiteWebViewClient : WebViewClient() {
 
+    @Volatile
+    private var pageHost: String? = null
+
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
+        if (request.isForMainFrame) {
+            pageHost = url.host
+            LiteAdFilter.newPage()
+        } else if (LiteAdFilter.isAd(url, pageHost)) {
+            return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+        }
         if (request.method != "GET" || url.scheme != "https" || url.path?.endsWith(".css") != true) return null
         return try {
             val connection = ModernRoots.open(url.toString())
