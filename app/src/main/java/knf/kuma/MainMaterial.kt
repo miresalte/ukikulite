@@ -34,7 +34,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationMenuView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigation.NavigationView
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.achievements.AchievementActivityMaterial
 import knf.kuma.ads.AdsUtils
 import knf.kuma.backup.BackUpActivity
@@ -326,7 +326,7 @@ class MainMaterial : GenericActivity(),
         }
         if (permissions.isNotEmpty()) {
             noCrash {
-                requestPermissions(permissions.toTypedArray(), 55498)
+                ActivityCompat.requestPermissions(this@MainMaterial, permissions.toTypedArray(), 55498)
             }
         }
     }
@@ -487,7 +487,7 @@ class MainMaterial : GenericActivity(),
                 invalidateOptionsMenu()
             } catch (e: Exception) {
                 e.printStackTrace()
-                FirebaseCrashlytics.getInstance().recordException(e)
+                CrashLog.recordException(e)
                 Toaster.toastLong("Error en fragmento: ${e.message}")
             }
         }

@@ -94,6 +94,7 @@ class SAFFile(parent: DocumentFile, val child: String? = null): UnifiedFile() {
     }
     override fun move(targetPath: String): Boolean {
         if (!enabled || child == null || isDirectory()) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
         val parent = currentFile.parentFile?.parentFile ?: return false
         val targetParent = parent.findFile(targetPath).let {
             it ?: parent.createDirectory(targetPath) ?: return false

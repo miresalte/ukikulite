@@ -1,5 +1,6 @@
 package knf.kuma.preferences
 
+import knf.kuma.lite.canDrawOverlaysCompat
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -18,7 +19,7 @@ import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.list.listItems
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.App
 import knf.kuma.BuildConfig
 import knf.kuma.MainMaterial
@@ -156,7 +157,7 @@ class ConfigurationFragmentMaterial : PreferenceFragmentCompat() {
                                         }
                                         preferenceScreen.findPreference<Preference>(keyAutoBackup)?.isEnabled = true
                                     } catch (e: Exception) {
-                                        FirebaseCrashlytics.getInstance().recordException(e)
+                                        CrashLog.recordException(e)
                                         preferenceScreen.findPreference<Preference>(keyAutoBackup)?.summary = "Error al buscar archivo: ${e.message}"
                                         preferenceScreen.findPreference<Preference>(keyAutoBackup)?.isEnabled = true
                                     }
@@ -280,12 +281,12 @@ class ConfigurationFragmentMaterial : PreferenceFragmentCompat() {
                         preferenceScreen.findPreference<Preference>(keyThemeColor)?.isEnabled = false
                     }
                 }
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this@ConfigurationFragmentMaterial.context))
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || canDrawOverlaysCompat(this@ConfigurationFragmentMaterial.context))
                     (preferenceScreen.findPreference(keyAchievementsPermissions) as? SwitchPreference)?.apply {
                         isChecked = true
                         isEnabled = false
                     }
-                else if (!Settings.canDrawOverlays(this@ConfigurationFragmentMaterial.context)) {
+                else if (!canDrawOverlaysCompat(this@ConfigurationFragmentMaterial.context)) {
                     (preferenceScreen.findPreference(keyAchievementsPermissions) as? SwitchPreference)?.apply {
                         isChecked = false
                         isEnabled = true
@@ -399,7 +400,7 @@ class ConfigurationFragmentMaterial : PreferenceFragmentCompat() {
                             }
                         })
             } else if (requestCode == 5879) {
-                if (Settings.canDrawOverlays(context))
+                if (canDrawOverlaysCompat(context))
                     (preferenceScreen.findPreference("achievements_permissions") as? SwitchPreference)?.apply {
                         isChecked = true
                         isEnabled = false

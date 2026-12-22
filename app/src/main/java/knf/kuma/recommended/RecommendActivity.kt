@@ -15,7 +15,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.R
 import knf.kuma.ads.AdsType
 import knf.kuma.ads.implBanner
@@ -86,7 +86,7 @@ class RecommendActivity : GenericActivity() {
                     adapter.submitData(PagingData.from(list))
                 } catch (e: Exception) {
                     e.printStackTrace()
-                    FirebaseCrashlytics.getInstance().recordException(e)
+                    CrashLog.recordException(e)
                     Toaster.toast("Error al cargar recomendados")
                     loading.isVisible = false
                     error.isVisible = true

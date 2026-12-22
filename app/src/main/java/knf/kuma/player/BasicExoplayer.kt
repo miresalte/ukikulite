@@ -1,5 +1,8 @@
 package knf.kuma.player
 
+import knf.kuma.lite.LitePlayer
+import knf.kuma.lite.isInPipCompat
+import android.os.Build
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -31,9 +34,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.preference.PreferenceManager
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.CustomKeysAndValues
-import com.google.firebase.crashlytics.crashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.R
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.EAHelper
@@ -116,7 +117,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
             SSLSkipper.skip()
             lifecycleScope.launch(Dispatchers.Main) {
                 find<TextView>(R.id.video_title).text = intent.getStringExtra("title")
-                exoPlayer = ExoPlayer.Builder(this@BasicExoplayer).build()
+                exoPlayer = LitePlayer.builder(this@BasicExoplayer).build()
                 binding.player.player = exoPlayer
                 exoPlayer?.addListener(this@BasicExoplayer)
                 addMedia(exoPlayer, intent)
@@ -198,7 +199,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
 
     internal fun onPip() {
         try {
-            if (!isInPictureInPictureMode) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isInPipCompat) {
                 playerState.position = exoPlayer?.currentPosition ?: 0
                 val params = PictureInPictureParams.Builder()
                     //.setAspectRatio(Rational(player.width, player.height))
@@ -223,7 +224,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
         newConfig: Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        if (!isInPictureInPictureMode) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isInPipCompat) {
             runOnUiThread {
                 find<View>(R.id.lay_top).visibility = View.VISIBLE
                 find<View>(R.id.lay_bottom).visibility = View.VISIBLE
@@ -253,7 +254,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
     }
 
     override fun onUserLeaveHint() {
-        if (exoPlayer?.playWhenReady == true && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && exoPlayer?.playWhenReady == true && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
             try {
                 val builder = PictureInPictureParams.Builder()
                     .setAspectRatio(Rational(16, 9))
@@ -285,7 +286,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
 
     override fun onPause() {
         super.onPause()
-        if (isInPictureInPictureMode)
+        if (isInPipCompat)
             return
         val state = playerState.apply {
             title = find<TextView>(R.id.video_title).text.toString()
@@ -313,7 +314,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
     }
 
     override fun onIsLoadingChanged(isLoading: Boolean) {
-        if (isInPictureInPictureMode)
+        if (isInPipCompat)
             return
         find<View>(R.id.progress).post { find<View>(R.id.progress).visibility = if (isLoading) View.VISIBLE else View.GONE }
     }
@@ -347,7 +348,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
             })
             positiveButton(text = "OK")
         }*/
-        Firebase.crashlytics.recordException(error, CustomKeysAndValues.Builder().putString("link", intent.dataString?: "Empty").putString("extras", intent.extras.toString()).build())
+        CrashLog.recordException(error)
         finish()
     }
 

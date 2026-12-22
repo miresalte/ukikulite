@@ -1,5 +1,6 @@
 package knf.kuma.player
 
+import knf.kuma.lite.LitePlayer
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -24,9 +25,7 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import com.afollestad.materialdialogs.MaterialDialog
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.CustomKeysAndValues
-import com.google.firebase.crashlytics.crashlytics
+import knf.kuma.lite.CrashLog
 import io.reactivex.rxjava3.disposables.Disposable
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.noCrashLetNullable
@@ -76,7 +75,7 @@ class PlayerHolder(
         audioFocusPlayer = AudioFocusWrapper(
                 audioAttributes,
                 audioManager,
-            ExoPlayer.Builder(context).build()
+            LitePlayer.builder(context).build()
                         .also { player ->
                             playerView.player = player
                         }
@@ -215,7 +214,7 @@ class PlayerHolder(
                     })
                     positiveButton(text = "OK")
                 }
-                Firebase.crashlytics.recordException(error, CustomKeysAndValues.Builder().putString("link", intent.dataString?:"Empty").putString("extras", intent.extras.toString()).build())
+                CrashLog.recordException(error)
                 playerCallback.onFinish()
             }
 

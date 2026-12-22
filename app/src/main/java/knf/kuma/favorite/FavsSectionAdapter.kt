@@ -16,7 +16,6 @@ import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView
 import knf.kuma.R
 import knf.kuma.ads.AdCallback
 import knf.kuma.ads.AdCardItemHolder
-import knf.kuma.ads.AdsUtilsMob
 import knf.kuma.animeinfo.ActivityAnime
 import knf.kuma.commons.DesignUtils
 import knf.kuma.commons.PrefsUtil
@@ -54,7 +53,7 @@ class FavsSectionAdapter(private val fragment: Fragment, private val recyclerVie
             TYPE_ITEM -> ItemHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false))
             TYPE_AD -> AdCardItemHolder(parent, AdCardItemHolder.TYPE_FAV).also {
                 it.loadAd(fragment.lifecycleScope, object : AdCallback {
-                    override fun getID(): String = AdsUtilsMob.FAVORITE_BANNER
+                    override fun getID(): String = ""
                 }, 500)
             }
             else -> HeaderHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_fav_header, parent, false))

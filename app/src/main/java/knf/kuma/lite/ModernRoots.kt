@@ -1,0 +1,56 @@
+package knf.kuma.lite
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import knf.kuma.R
+import java.security.KeyStore
+import java.security.cert.CertificateException
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
+
+/** Agrega certificados raiz modernos a los del sistema en Android 5 a 7. La validacion sigue activa. */
+object ModernRoots {
+    fun install(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return
+        try {
+            val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null, null) }
+            context.resources.openRawResource(R.raw.modern_roots).use { input ->
+                CertificateFactory.getInstance("X.509").generateCertificates(input)
+                    .forEachIndexed { i, cert -> store.setCertificateEntry("lite$i", cert) }
+            }
+            val ssl = SSLContext.getInstance("TLS")
+            ssl.init(null, arrayOf<TrustManager>(Both(managerFor(null), managerFor(store))), null)
+            HttpsURLConnection.setDefaultSSLSocketFactory(ssl.socketFactory)
+            Log.i("UkikuLite", "Certificados raiz agregados: ${store.size()}")
+        } catch (e: Exception) {
+            CrashLog.recordException(e)
+        }
+    }
+
+    private fun managerFor(store: KeyStore?): X509TrustManager =
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            .apply { init(store) }.trustManagers.filterIsInstance<X509TrustManager>().first()
+
+    @SuppressLint("CustomX509TrustManager")
+    private class Both(private val system: X509TrustManager, private val extra: X509TrustManager) : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) =
+            system.checkClientTrusted(chain, authType)
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+            try {
+                system.checkServerTrusted(chain, authType)
+            } catch (e: CertificateException) {
+                extra.checkServerTrusted(chain, authType)
+            }
+        }
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers + extra.acceptedIssuers
+    }
+}

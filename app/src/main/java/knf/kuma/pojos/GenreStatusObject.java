@@ -6,7 +6,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import com.google.firebase.firestore.IgnoreExtraProperties;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +15,6 @@ import java.util.List;
  */
 @Keep
 @Entity
-@IgnoreExtraProperties
 public class GenreStatusObject implements Comparable<GenreStatusObject> {
     public String name;
     public int count;

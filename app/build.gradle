@@ -1,8 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.firebase.crashlytics'
 
 def localProperties = new Properties()
 localProperties.load(new FileInputStream(rootProject.file("local.properties")))
@@ -10,8 +8,8 @@ localProperties.load(new FileInputStream(rootProject.file("local.properties")))
 android {
     compileSdk 36
     defaultConfig {
-        applicationId "knf.kuma"
-        minSdkVersion 26
+        applicationId "knf.kuma.lite"
+        minSdkVersion 21
         targetSdkVersion 36
         versionCode 238
         versionName "6.0.8"
@@ -84,6 +82,7 @@ android {
     compileOptions {
         sourceCompatibility = '17'
         targetCompatibility = '17'
+        coreLibraryDesugaringEnabled true
     }
     kotlinOptions {
         jvmTarget = '17'
@@ -132,9 +131,9 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.browser:browser:1.5.0' //Keep
-    implementation 'androidx.lifecycle:lifecycle-common-java8:2.10.0'
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.10.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0'
+    implementation 'androidx.lifecycle:lifecycle-common-java8:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4'
     implementation 'androidx.activity:activity-ktx:1.7.2' //Keep
     implementation 'androidx.fragment:fragment-ktx:1.8.9'
     implementation 'androidx.startup:startup-runtime:1.2.0'
@@ -147,15 +146,8 @@ dependencies {
     implementation 'androidx.leanback:leanback-paging:1.1.0'
     implementation 'androidx.tvprovider:tvprovider:1.1.0'
     implementation 'androidx.palette:palette-ktx:1.0.0'
-    implementation 'com.google.android.gms:play-services-cast:22.2.0'
-    implementation platform('com.google.firebase:firebase-bom:34.7.0')
-    implementation 'com.google.firebase:firebase-firestore'
-    implementation 'com.google.firebase:firebase-auth'
-    implementation 'com.google.firebase:firebase-config'
-    implementation 'com.google.firebase:firebase-crashlytics'
-    implementation 'com.google.android.gms:play-services-auth:20.5.0' //Keep
+    implementation 'com.google.android.gms:play-services-cast:22.1.0'
     //implementation 'com.google.ads.mediation:adcolony:4.4.1.0'
-    implementation 'com.firebaseui:firebase-ui-auth:9.1.1'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
     implementation 'io.reactivex.rxjava3:rxjava:3.1.12'
     implementation 'com.google.android.gms:play-services-maps:19.2.0'
@@ -163,12 +155,12 @@ dependencies {
     implementation 'androidx.annotation:annotation:1.9.1'
     implementation 'androidx.slice:slice-builders-ktx:1.0.0-alpha08'
     implementation 'androidx.slice:slice-builders:1.0.0'
-    implementation 'androidx.work:work-runtime-ktx:2.11.0'
-    implementation 'androidx.room:room-runtime:2.8.4'
-    implementation 'androidx.room:room-ktx:2.8.4'
-    implementation 'androidx.room:room-paging:2.8.4'
-    kapt 'androidx.room:room-compiler:2.8.4'
-    androidTestImplementation 'androidx.room:room-testing:2.8.4'
+    implementation 'androidx.work:work-runtime-ktx:2.10.5'
+    implementation 'androidx.room:room-runtime:2.7.2'
+    implementation 'androidx.room:room-ktx:2.7.2'
+    implementation 'androidx.room:room-paging:2.7.2'
+    kapt 'androidx.room:room-compiler:2.7.2'
+    androidTestImplementation 'androidx.room:room-testing:2.7.2'
     implementation 'com.google.dagger:dagger-android-support:2.57.2'
     kapt 'com.google.dagger:dagger-android-processor:2.57.2'
     implementation 'androidx.paging:paging-runtime-ktx:3.3.6'
@@ -184,14 +176,14 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.13.2'
     implementation 'me.zhanghai.android.materialratingbar:library:1.4.0'
     implementation 'at.blogc:expandabletextview:1.0.5'
-    implementation 'androidx.media3:media3-transformer:1.10.1'
-    implementation 'androidx.media3:media3-common:1.10.1'
-    implementation 'androidx.media3:media3-session:1.10.1'
-    implementation 'androidx.media3:media3-ui:1.10.1'
-    implementation 'androidx.media3:media3-datasource:1.10.1'
-    implementation 'androidx.media3:media3-ui-leanback:1.10.1'
-    implementation 'androidx.media3:media3-exoplayer:1.10.1'
-    implementation 'androidx.media3:media3-exoplayer-hls:1.10.1'
+    implementation 'androidx.media3:media3-transformer:1.8.0'
+    implementation 'androidx.media3:media3-common:1.8.0'
+    implementation 'androidx.media3:media3-session:1.8.0'
+    implementation 'androidx.media3:media3-ui:1.8.0'
+    implementation 'androidx.media3:media3-datasource:1.8.0'
+    implementation 'androidx.media3:media3-ui-leanback:1.8.0'
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.8.0'
 
     //MaterialDialogs
     implementation 'com.afollestad.material-dialogs:core:3.3.0'
@@ -239,6 +231,7 @@ dependencies {
     implementation 'com.github.evgenyneu:js-evaluator-for-android:v5.0.0'
     implementation 'com.github.vkay94.dtpv:doubletapplayerview:1.0.5'
     implementation 'org.conscrypt:conscrypt-android:2.5.3'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     testImplementation 'junit:junit:4.13.2'
     //Kotlin
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21'
@@ -255,11 +248,6 @@ dependencies {
     //implementation 'io.github.darkryh.moongetter:moongetter-client-trustmanager-java-net:2.0.0-alpha02'
     //implementation 'io.github.darkryh.moongetter:moongetter-android-robot:2.0.0-alpha02'
     //
-    //Applovin
-    implementation 'com.applovin:applovin-sdk:+'
-    implementation 'com.applovin.mediation:inmobi-adapter:+'
-    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
-    //-------
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
     androidTestImplementation 'androidx.work:work-testing:2.8.1'

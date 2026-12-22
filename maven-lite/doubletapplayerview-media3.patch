@@ -1,0 +1,243 @@
+diff --git a/build.gradle b/build.gradle
+index a4cb0f0..2d86670 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,35 +1,8 @@
+-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+-
+ buildscript {
+-    repositories {
+-        google()
+-        mavenCentral()
+-
+-    }
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:7.0.1'
+-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.5.21"
+-        // NOTE: Do not place your application dependencies here; they belong
+-        // in the individual module build.gradle files
+-    }
+-}
+-
+-allprojects {
+-    repositories {
+-        google()
+-        mavenCentral()
+-        maven { url 'https://jitpack.io' }
+-    }
+-
+-    // Support @JvmDefault
+-    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
+-        kotlinOptions {
+-            freeCompilerArgs = ['-Xjvm-default=all']
+-            jvmTarget = "1.8"
+-        }
+-    }
+-}
+-
+-task clean(type: Delete) {
+-    delete rootProject.buildDir
++  repositories { google(); mavenCentral() }
++  dependencies {
++    classpath 'com.android.tools.build:gradle:8.8.0'
++    classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.21'
++  }
+ }
++allprojects { repositories { google(); mavenCentral() } }
+diff --git a/doubletapplayerview/build.gradle b/doubletapplayerview/build.gradle
+index b673f23..6cda841 100644
+--- a/doubletapplayerview/build.gradle
++++ b/doubletapplayerview/build.gradle
+@@ -1,67 +1,20 @@
+-plugins {
+-    id 'com.android.library'
+-    id 'kotlin-android'
+-    id 'maven-publish'
+-}
+-
+-apply from: '../dependencies.gradle'
+-
++plugins { id 'com.android.library'; id 'kotlin-android'; id 'maven-publish' }
+ android {
+-    compileSdkVersion build.compileSdk
+-    buildToolsVersion build.buildTools
+-
+-    defaultConfig {
+-        minSdkVersion build.minSdk
+-        targetSdkVersion build.targetSdk
+-
+-        vectorDrawables.useSupportLibrary = true
+-
+-        consumerProguardFiles 'consumer-rules.pro'
+-    }
+-
+-    buildTypes {
+-        release {
+-            minifyEnabled false
+-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+-        }
+-    }
+-
+-    compileOptions {
+-        sourceCompatibility JavaVersion.VERSION_1_8
+-        targetCompatibility JavaVersion.VERSION_1_8
+-    }
+-
+-    kotlinOptions {
+-        jvmTarget = JavaVersion.VERSION_1_8
+-    }
+-
++  namespace 'com.github.vkay94.dtpv'
++  compileSdk 36
++  defaultConfig { minSdkVersion 21; vectorDrawables.useSupportLibrary = true; consumerProguardFiles 'consumer-rules.pro' }
++  compileOptions { sourceCompatibility '1.8'; targetCompatibility '1.8' }
++  kotlinOptions { jvmTarget = '1.8'; freeCompilerArgs = ['-Xjvm-default=all'] }
++  publishing { singleVariant('release') }
+ }
+-
+ dependencies {
+-    implementation fileTree(dir: 'libs', include: ['*.jar'])
+-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$versions.kotlin"
+-    implementation "androidx.appcompat:appcompat:$versions.appcompat"
+-    implementation "androidx.core:core-ktx:$versions.core_ktx"
+-
+-    implementation "com.google.android.exoplayer:exoplayer-core:$versions.exoplayer"
+-    implementation "com.google.android.exoplayer:exoplayer-ui:$versions.exoplayer"
+-    implementation "androidx.constraintlayout:constraintlayout:$versions.constraintlayout"
+-}
+-
+-// https://ayoubbenkhemis.medium.com/publish-android-library-with-jitpack-be00a29a8174
+-afterEvaluate {
+-    publishing {
+-        publications {
+-            // Creates a Maven publication called "release".
+-            release(MavenPublication) {
+-                // Applies the component for the release build variant.
+-                from components.release
+-
+-                // You can then customize attributes of the publication as shown below.
+-                groupId = 'com.github.vkay94.dtpv'
+-                artifactId = 'doubletapplayerview'
+-                version = build.libMajor + (build.libMinor * 100) + (build.libPatch * 10000)
+-            }
+-        }
+-    }
++  implementation 'androidx.appcompat:appcompat:1.7.1'
++  implementation 'androidx.core:core-ktx:1.13.1'
++  implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
++  compileOnly 'androidx.media3:media3-common:1.10.1'
++  compileOnly 'androidx.media3:media3-ui:1.10.1'
+ }
++afterEvaluate { publishing { publications { release(MavenPublication) {
++  from components.release
++  groupId = 'com.github.vkay94.dtpv'; artifactId = 'doubletapplayerview'; version = '1.0.5'
++} } } }
+diff --git a/doubletapplayerview/src/main/AndroidManifest.xml b/doubletapplayerview/src/main/AndroidManifest.xml
+index 2d67658..5d283d3 100644
+--- a/doubletapplayerview/src/main/AndroidManifest.xml
++++ b/doubletapplayerview/src/main/AndroidManifest.xml
+@@ -1,2 +1,2 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.github.vkay94.dtpv" />
++    />
+diff --git a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/DoubleTapPlayerView.kt b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/DoubleTapPlayerView.kt
+index 3008c19..1cc1064 100644
+--- a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/DoubleTapPlayerView.kt
++++ b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/DoubleTapPlayerView.kt
+@@ -10,14 +10,14 @@ import android.view.GestureDetector
+ import android.view.MotionEvent
+ import android.view.View
+ import androidx.core.view.GestureDetectorCompat
+-import com.google.android.exoplayer2.ui.PlayerView
++import androidx.media3.ui.PlayerView
+ 
+ /**
+  * Custom player class for Double-Tapping listening
+  */
+ open class DoubleTapPlayerView @JvmOverloads constructor(
+-    context: Context?, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+-) : PlayerView(context!!, attrs, defStyleAttr) {
++    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
++) : PlayerView(context, attrs, defStyleAttr) {
+ 
+     private val gestureDetector: GestureDetectorCompat
+     private val gestureListener: DoubleTapGestureListener = DoubleTapGestureListener(rootView)
+@@ -36,16 +36,16 @@ open class DoubleTapPlayerView @JvmOverloads constructor(
+ 
+         // Check whether controller is set through XML
+         attrs?.let {
+-            val a = context?.obtainStyledAttributes(attrs, R.styleable.DoubleTapPlayerView, 0,0)
+-            controllerRef = a?.getResourceId(R.styleable.DoubleTapPlayerView_dtpv_controller, -1) ?: -1
++            val a = context.obtainStyledAttributes(attrs, R.styleable.DoubleTapPlayerView, 0,0)
++            controllerRef = a.getResourceId(R.styleable.DoubleTapPlayerView_dtpv_controller, -1)
+ 
+-            a?.recycle()
++            a.recycle()
+         }
+     }
+ 
+     /**
+      * If this field is set to `true` this view will handle double tapping, otherwise it will
+-     * handle touches the same way as the original [PlayerView][com.google.android.exoplayer2.ui.PlayerView] does
++     * handle touches the same way as the original [PlayerView][androidx.media3.ui.PlayerView] does
+      */
+     var isDoubleTapEnabled = true
+ 
+diff --git a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/YouTubeOverlay.kt b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/YouTubeOverlay.kt
+index 160ba53..8366000 100644
+--- a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/YouTubeOverlay.kt
++++ b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/YouTubeOverlay.kt
+@@ -17,8 +17,8 @@ import com.github.vkay94.dtpv.R
+ import com.github.vkay94.dtpv.SeekListener
+ import com.github.vkay94.dtpv.youtube.views.CircleClipTapView
+ import com.github.vkay94.dtpv.youtube.views.SecondsView
+-import com.google.android.exoplayer2.Player
+-import com.google.android.exoplayer2.ui.PlayerView
++import androidx.media3.common.Player
++import androidx.media3.ui.PlayerView
+ 
+ 
+ /**
+diff --git a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/views/CircleClipTapView.kt b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/views/CircleClipTapView.kt
+index 53d84e4..96b663a 100644
+--- a/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/views/CircleClipTapView.kt
++++ b/doubletapplayerview/src/main/java/com/github/vkay94/dtpv/youtube/views/CircleClipTapView.kt
+@@ -169,16 +169,16 @@ internal class CircleClipTapView(context: Context?, attrs: AttributeSet) :
+                 }
+ 
+                 addListener(object : Animator.AnimatorListener {
+-                    override fun onAnimationStart(animation: Animator?) {
++                    override fun onAnimationStart(animation: Animator) {
+                         visibility = VISIBLE
+                     }
+ 
+-                    override fun onAnimationEnd(animation: Animator?) {
++                    override fun onAnimationEnd(animation: Animator) {
+                         if (!forceReset) performAtEnd()
+                     }
+ 
+-                    override fun onAnimationRepeat(animation: Animator?) {}
+-                    override fun onAnimationCancel(animation: Animator?) {}
++                    override fun onAnimationRepeat(animation: Animator) {}
++                    override fun onAnimationCancel(animation: Animator) {}
+                 })
+             }
+         }
+@@ -208,7 +208,7 @@ internal class CircleClipTapView(context: Context?, attrs: AttributeSet) :
+         updatePathShape()
+     }
+ 
+-    override fun onDraw(canvas: Canvas?) {
++    override fun onDraw(canvas: Canvas) {
+         super.onDraw(canvas)
+ 
+         // Background
+diff --git a/settings.gradle b/settings.gradle
+index 3ec1d3b..bcbef56 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,2 +1,2 @@
+-include ':app', ':doubletapplayerview'
+-rootProject.name='DoubleTapPlayerViewExample'
++include ':doubletapplayerview'
++rootProject.name='dtpv'

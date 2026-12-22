@@ -1,5 +1,6 @@
 package knf.kuma.commons
 
+import androidx.core.app.ServiceCompat
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -36,7 +37,7 @@ class SelfServer : Service() {
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             CastUtil.get().stop()
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            ServiceCompat.stopForeground(this@SelfServer, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
     }

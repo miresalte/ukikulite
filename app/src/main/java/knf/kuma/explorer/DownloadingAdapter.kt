@@ -1,5 +1,6 @@
 package knf.kuma.explorer
 
+import knf.kuma.lite.setProgressCompat
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
@@ -101,7 +102,7 @@ class DownloadingAdapter internal constructor(private val fragment: Fragment, pr
                         }
                         holder.progress.isIndeterminate = false
                         if (downloadObject1.getEta() == -2L || PrefsUtil.downloaderType == 0)
-                            holder.progress.setProgress(downloadObject1.progress, true)
+                            holder.progress.setProgressCompat(downloadObject1.progress)
                         else {
                             holder.progress.progress = 0
                             holder.progress.secondaryProgress = downloadObject1.progress

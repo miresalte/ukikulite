@@ -6,7 +6,7 @@ import android.net.Uri
 import androidx.fragment.app.FragmentActivity
 import androidx.leanback.widget.Presenter
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.App
 import knf.kuma.backup.firestore.syncData
 import knf.kuma.commons.JsExtractor
@@ -290,7 +290,7 @@ class TVServersFactory private constructor(
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                FirebaseCrashlytics.getInstance().recordException(e)
+                CrashLog.recordException(e)
                 this@TVServersFactory.servers = ArrayList()
                 serversInterface.onFinish(false, false)
             }

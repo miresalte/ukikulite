@@ -22,7 +22,6 @@ import com.google.android.material.card.MaterialCardView
 import knf.kuma.R
 import knf.kuma.ads.AdCallback
 import knf.kuma.ads.AdCardItemHolder
-import knf.kuma.ads.AdsUtilsMob
 import knf.kuma.ads.implAdsRecent
 import knf.kuma.animeinfo.ActivityAnime
 import knf.kuma.backup.firestore.syncData
@@ -72,7 +71,7 @@ class RecentsAV1Adapter internal constructor(private val fragment: Fragment, pri
         if (viewType == 1)
             return AdCardItemHolder(parent).also {
                 it.loadAd(fragment.lifecycleScope, object : AdCallback {
-                    override fun getID(): String = AdsUtilsMob.RECENT_BANNER
+                    override fun getID(): String = ""
                 }, 500)
             }
         return ItemHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_recents, parent, false))

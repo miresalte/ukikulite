@@ -18,7 +18,7 @@ import androidx.room.PrimaryKey;
 import androidx.room.TypeConverter;
 import androidx.room.TypeConverters;
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import knf.kuma.lite.CrashLog;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -140,7 +140,7 @@ public class ExplorerObject {
                 CacheDBWrap.INSTANCE.explorerDAO().update(this);
             } catch (Exception e) {
                 e.printStackTrace();
-                FirebaseCrashlytics.getInstance().recordException(e);
+                CrashLog.recordException(e);
                 Toaster.toast("Error al obtener lista de episodios");
                 isProcessed = true;
                 isProcessing = false;

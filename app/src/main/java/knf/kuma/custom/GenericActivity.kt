@@ -14,7 +14,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.lifecycle.lifecycleOwner
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.R
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.PicassoSingle
@@ -65,7 +65,7 @@ open class GenericActivity : AppCompatActivity() {
         BypassUtil.isChecking = true
         doAsync(exceptionHandler = {
             it.also {
-                FirebaseCrashlytics.getInstance().recordException(it)
+                CrashLog.recordException(it)
                 logText("Error: ${it.message}")
             }.message?.toastLong()
         }) {

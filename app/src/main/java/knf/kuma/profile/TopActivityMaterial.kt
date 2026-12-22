@@ -13,8 +13,7 @@ import com.afollestad.materialdialogs.input.getInputField
 import com.afollestad.materialdialogs.input.getInputLayout
 import com.afollestad.materialdialogs.input.input
 import com.google.android.material.snackbar.Snackbar
-import com.google.firebase.auth.UserProfileChangeRequest
-import com.google.firebase.firestore.ListenerRegistration
+import knf.kuma.backup.firestore.ListenerRegistration
 import knf.kuma.R
 import knf.kuma.ads.AdsUtils
 import knf.kuma.ads.FullscreenAdLoader
@@ -140,25 +139,9 @@ class TopActivityMaterial : GenericActivity() {
                                     toast("El nombre debe tener mas de 3 caracteres")
                                 return@input
                             }
-                            if (FirestoreManager.isLoggedIn) {
-                                isEditing = true
-                                FirestoreManager.user?.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(checked).build())?.apply {
-                                    addOnSuccessListener {
-                                        isEditing = false
-                                        showSnackbar("Nombre editado exitosamente")
-                                        FirestoreManager.updateTop()
-                                    }
-                                    addOnFailureListener {
-                                        isEditing = false
-                                        showSnackbar("Error al editar nombre\n${it.message}", Snackbar.LENGTH_LONG)
-                                    }
-                                } ?: showSnackbar("Error al editar nombre")
-                                showSnackbar("Editando nombre...", Snackbar.LENGTH_INDEFINITE)
-                            } else {
-                                PrefsUtil.instanceName = checked
-                                showSnackbar("Nombre editado exitosamente")
-                                FirestoreManager.updateTop()
-                            }
+                            PrefsUtil.instanceName = checked
+                            showSnackbar("Nombre editado exitosamente")
+                            FirestoreManager.updateTop()
                         }
                         getInputLayout().boxBackgroundColor = Color.TRANSPARENT
                         getInputField().setBackgroundColor(Color.TRANSPARENT)

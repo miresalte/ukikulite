@@ -5,8 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.addCallback
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.crashlytics
+import knf.kuma.lite.CrashLog
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import knf.kuma.SplashActivity
@@ -69,7 +68,7 @@ class MigrationActivity: GenericActivity() {
                         ExplorerCreator.doMigrateDownloads()
                     } catch (e: Exception) {
                         e.printStackTrace()
-                        Firebase.crashlytics.recordException(e)
+                        CrashLog.recordException(e)
                     }
                 }
                 Toaster.toastLong("Migración finalizada")
@@ -85,7 +84,7 @@ class MigrationActivity: GenericActivity() {
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                Firebase.crashlytics.recordException(e)
+                CrashLog.recordException(e)
                 Toaster.toastLong("Error al migrar")
                 delay(500.milliseconds)
             }

@@ -1,5 +1,7 @@
 package knf.kuma.player
 
+import knf.kuma.lite.isInPipCompat
+import android.os.Build
 import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -97,7 +99,7 @@ class VideoActivity : AppCompatActivity(), PlayerHolder.PlayerCallback {
             }
             //createMediaSession()
             withContext(Dispatchers.Main) {
-                if (isInPictureInPictureMode)
+                if (isInPipCompat)
                     binding.player.useController = false
                 createPlayer()
                 playerHolder.start()
@@ -163,7 +165,7 @@ class VideoActivity : AppCompatActivity(), PlayerHolder.PlayerCallback {
 
     override fun onPause() {
         super.onPause()
-        if (isInPictureInPictureMode)
+        if (isInPipCompat)
             resumePlayer()
         else {
             if (::playerHolder.isInitialized)
@@ -275,7 +277,7 @@ class VideoActivity : AppCompatActivity(), PlayerHolder.PlayerCallback {
 
     // Picture in Picture related functions.
     override fun onUserLeaveHint() {
-        if (::playerHolder.isInitialized && playerHolder.audioFocusPlayer.playWhenReady && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ::playerHolder.isInitialized && playerHolder.audioFocusPlayer.playWhenReady && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
             noCrash {
                 enterPictureInPictureMode(
                     with(PictureInPictureParams.Builder()) {
@@ -302,7 +304,7 @@ class VideoActivity : AppCompatActivity(), PlayerHolder.PlayerCallback {
 
     override fun onLoadingChange(loading: Boolean) {
         with(find<View>(R.id.progress)) {
-            if (isInPictureInPictureMode)
+            if (isInPipCompat)
                 post { visibility = View.GONE }
             post { visibility = if (loading) View.VISIBLE else View.GONE }
         }

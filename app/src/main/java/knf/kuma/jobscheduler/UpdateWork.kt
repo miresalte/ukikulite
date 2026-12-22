@@ -73,6 +73,7 @@ class UpdateWork(val context: Context, workerParameters: WorkerParameters) : Wor
         const val CHANNEL = "app-updater"
 
         fun schedule() {
+            if (true) return // UKIKU Lite: sin avisos de actualizacion de UKIKU
             doAsync {
                 PeriodicWorkRequestBuilder<UpdateWork>(6, TimeUnit.HOURS, 1, TimeUnit.HOURS).apply {
                     setConstraints(networkConnectedConstraints())

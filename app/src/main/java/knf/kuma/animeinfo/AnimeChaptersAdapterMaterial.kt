@@ -1,5 +1,6 @@
 package knf.kuma.animeinfo
 
+import knf.kuma.lite.setProgressCompat
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -507,7 +508,7 @@ class AnimeChaptersAdapterMaterial(private val fragment: Fragment, private val r
                             progressBarRoot.visibility = View.VISIBLE
                             progressBar.isIndeterminate = false
                             if (downloadObject.getEta() == -2L || PrefsUtil.downloaderType == 0)
-                                progressBar.setProgress(downloadObject.progress, true)
+                                progressBar.setProgressCompat(downloadObject.progress)
                             else {
                                 progressBar.progress = 0
                                 progressBar.secondaryProgress = downloadObject.progress

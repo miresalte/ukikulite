@@ -10,7 +10,7 @@ import android.provider.DocumentsContract
 import android.util.Pair
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.download.FileAccessHelper
 import org.jetbrains.anko.doAsync
 import java.io.File
@@ -185,7 +185,7 @@ object FileUtil {
                 doOnUIGlobal { liveData.value = Pair(100, true) }
             } catch (e: Exception) {
                 e.printStackTrace()
-                FirebaseCrashlytics.getInstance().recordException(e)
+                CrashLog.recordException(e)
                 doOnUIGlobal { liveData.value = Pair(-1, true) }
             }
         }

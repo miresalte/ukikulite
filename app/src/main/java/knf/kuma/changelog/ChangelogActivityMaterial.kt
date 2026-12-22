@@ -10,7 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DividerItemDecoration
 import com.afollestad.materialdialogs.MaterialDialog
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.changelog.objects.Changelog
 import knf.kuma.commons.EAHelper
 import knf.kuma.commons.safeShow
@@ -76,7 +76,7 @@ class ChangelogActivityMaterial : GenericActivity() {
                 binding.progress.post { binding.progress.visibility = View.GONE }
                 binding.recycler.post { binding.recycler.adapter = ReleaseAdapterMaterial(changelog) }
             } catch (e: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(e)
+                CrashLog.recordException(e)
                 Toaster.toast("Error al cargar changelog")
                 finish()
             }

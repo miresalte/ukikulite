@@ -323,7 +323,7 @@ class Main : GenericActivity(),
                 permissions.add(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (permissions.isNotEmpty()) {
-                requestPermissions(permissions.toTypedArray(), 55498)
+                ActivityCompat.requestPermissions(this, permissions.toTypedArray(), 55498)
             }
         } catch (e: Exception) {
             e.printStackTrace()

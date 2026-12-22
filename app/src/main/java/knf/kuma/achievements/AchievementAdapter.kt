@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.RecyclerView
 import knf.kuma.R
 import knf.kuma.ads.AdCallback
 import knf.kuma.ads.AdCardItemHolder
-import knf.kuma.ads.AdsUtilsMob
 import knf.kuma.ads.implAdsAchievement
 import knf.kuma.commons.PrefsUtil
 import knf.kuma.commons.bind
@@ -32,7 +31,7 @@ class AchievementAdapter(private val onClick: (achievement: Achievement) -> Unit
         if (viewType == 1)
             return AdCardItemHolder(parent, AdCardItemHolder.TYPE_ACHIEVEMENT).also {
                 it.loadAd(GlobalScope, object : AdCallback {
-                    override fun getID(): String = AdsUtilsMob.ACHIEVEMENT_NATIVE
+                    override fun getID(): String = ""
                 }, 500)
             }
         return ItemHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_achievements, parent, false))

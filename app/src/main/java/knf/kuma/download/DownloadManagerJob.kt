@@ -18,7 +18,7 @@ import android.util.Pair
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.EnqueueAction
 import com.tonyodev.fetch2.Error
@@ -193,7 +193,7 @@ class DownloadManagerJob : JobService() {
                         Log.e("Download", "Error downloader")
                         if (throwable != null) {
                             throwable.printStackTrace()
-                            FirebaseCrashlytics.getInstance().recordException(throwable)
+                            CrashLog.recordException(throwable)
                         }
                         val downloadObject = downloadDao.getByDid(download.id)
                         if (downloadObject != null) {
@@ -316,7 +316,7 @@ class DownloadManagerJob : JobService() {
                 return true
             } catch (e: Exception) {
                 e.printStackTrace()
-                FirebaseCrashlytics.getInstance().recordException(e)
+                CrashLog.recordException(e)
                 Toaster.toast("Error al iniciar descarga: ${e.message}")
                 return false
             }

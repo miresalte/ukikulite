@@ -12,8 +12,11 @@ import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 
 object UpdateChecker {
+    // UKIKU Lite: no se ofrecen los APK de UKIKU, que piden Android 8 y tienen otra firma.
+    private const val ENABLED = false
+
     fun check(context: FragmentActivity, listener: CheckListener) {
-        if (Network.isConnected && isFullMode)
+        if (ENABLED && Network.isConnected && isFullMode)
             context.lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     val document =

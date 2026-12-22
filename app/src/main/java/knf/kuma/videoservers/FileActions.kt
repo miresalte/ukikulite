@@ -21,7 +21,7 @@ import com.afollestad.materialdialogs.checkbox.checkBoxPrompt
 import com.afollestad.materialdialogs.lifecycle.lifecycleOwner
 import com.afollestad.materialdialogs.list.listItems
 import com.afollestad.materialdialogs.list.listItemsSingleChoice
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.App
 import knf.kuma.BuildConfig
 import knf.kuma.achievements.AchievementManager
@@ -248,7 +248,7 @@ object FileActions {
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()
-                    FirebaseCrashlytics.getInstance().recordException(e)
+                    CrashLog.recordException(e)
                     owner.lifecycleScope.launch(Dispatchers.Main) {
                         snackBarManager.dismissSnack()
                         delay(1000)

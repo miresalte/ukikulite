@@ -1,0 +1,97 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.github.vkay94.dtpv",
+    "module": "doubletapplayerview",
+    "version": "1.0.5",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.10.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "doubletapplayerview-1.0.5.aar",
+          "url": "doubletapplayerview-1.0.5.aar",
+          "size": 75035,
+          "sha512": "afd1e8c368602e8d783df0b0d02cce023556755b1e43f38ef1a23fccd9b898e185806e16d2d7e5e4d6bca63007b71121c7f1dec765c4b1febf7edb5e0ec17565",
+          "sha256": "15336e29d3ee2cf16f62901447ef5f0baf00652a8bde32aa937285a933dc6097",
+          "sha1": "c3ff0c850f285a99ffe7408e691e5a80ac8bdeda",
+          "md5": "81de8e77cee3f6776f91da747d925747"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.constraintlayout",
+          "module": "constraintlayout",
+          "version": {
+            "requires": "2.2.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "doubletapplayerview-1.0.5.aar",
+          "url": "doubletapplayerview-1.0.5.aar",
+          "size": 75035,
+          "sha512": "afd1e8c368602e8d783df0b0d02cce023556755b1e43f38ef1a23fccd9b898e185806e16d2d7e5e4d6bca63007b71121c7f1dec765c4b1febf7edb5e0ec17565",
+          "sha256": "15336e29d3ee2cf16f62901447ef5f0baf00652a8bde32aa937285a933dc6097",
+          "sha1": "c3ff0c850f285a99ffe7408e691e5a80ac8bdeda",
+          "md5": "81de8e77cee3f6776f91da747d925747"
+        }
+      ]
+    }
+  ]
+}

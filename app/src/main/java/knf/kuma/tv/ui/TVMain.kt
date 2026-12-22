@@ -6,7 +6,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
 import com.google.android.gms.security.ProviderInstaller
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.DesignUtils
 import knf.kuma.commons.PicassoSingle
@@ -100,7 +100,7 @@ class TVMain : TVBaseActivity(), TVServersFactory.ServersInterface, UpdateChecke
                 PrefsUtil.spErrorType = "Error desconocido: ${e.message}"
                 e.printStackTrace()
             }
-            if (!PrefsUtil.isSecurityUpdated && FirebaseCrashlytics.getInstance().didCrashOnPreviousExecution()) {
+            if (!PrefsUtil.isSecurityUpdated) {
                 PrefsUtil.spProtectionEnabled = true
                 //Toaster.toastLong("Proteccion de SP reactivada")
 

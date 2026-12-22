@@ -1,5 +1,6 @@
 package knf.kuma.achievements
 
+import knf.kuma.lite.canDrawOverlaysCompat
 import androidx.activity.addCallback
 import android.annotation.SuppressLint
 import android.content.Context
@@ -124,7 +125,7 @@ class AchievementActivity : GenericActivity() {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!PrefsUtil.isAchievementsOmitted && !Settings.canDrawOverlays(this))
+        if (!PrefsUtil.isAchievementsOmitted && !canDrawOverlaysCompat(this))
             MaterialDialog(this).safeShow {
                 message(text = "Para mostrar una mejor animacion al desbloquear logros, la app necesita un permiso especial, ¿Deseas activarlo?")
                 positiveButton(text = "Activar") {
@@ -255,7 +256,7 @@ class AchievementActivity : GenericActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 5879) {
-            if (Settings.canDrawOverlays(this)) {
+            if (canDrawOverlaysCompat(this)) {
                 Toaster.toast("Logros mejorados!")
                 val achievementUnlocked = AchievementUnlocked(this).apply {
                     setRounded(false)

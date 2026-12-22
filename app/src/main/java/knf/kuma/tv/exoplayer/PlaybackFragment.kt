@@ -1,5 +1,6 @@
 package knf.kuma.tv.exoplayer
 
+import knf.kuma.lite.LitePlayer
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -72,7 +73,7 @@ class PlaybackFragment : VideoSupportFragment() {
             ExoPlayer.Builder(
                 requireContext(),
                 DefaultRenderersFactory(requireContext())
-            ).build()
+            ).setLoadControl(LitePlayer.loadControl()).build()
         mPlayerAdapter =
             LeanbackPlayerAdapter(activity as Context, mPlayer as ExoPlayer, UPDATE_DELAY)
         mPlayerGlue = VideoPlayerGlue(activity as Context, mPlayerAdapter as LeanbackPlayerAdapter)

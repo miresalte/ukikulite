@@ -1,5 +1,7 @@
 package knf.kuma.player
 
+import androidx.annotation.RequiresApi
+import android.os.Build
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -42,6 +44,7 @@ class AudioFocusWrapper(
             }
         }
     }
+    @get:RequiresApi(Build.VERSION_CODES.O)
     private val audioFocusRequest by lazy { buildFocusRequest() }
 
     override fun setPlayWhenReady(playWhenReady: Boolean) {
@@ -65,10 +68,17 @@ class AudioFocusWrapper(
         abandonAudioFocusOreo()
     }
 
-    private fun requestAudioFocusOreo(): Int = audioManager.requestAudioFocus(audioFocusRequest)
+    private fun requestAudioFocusOreo(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+        audioManager.requestAudioFocus(audioFocusRequest)
+    else
+        audioManager.requestAudioFocus(audioFocusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
 
-    private fun abandonAudioFocusOreo() = audioManager.abandonAudioFocusRequest(audioFocusRequest)
+    private fun abandonAudioFocusOreo() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+        audioManager.abandonAudioFocusRequest(audioFocusRequest)
+    else
+        audioManager.abandonAudioFocus(audioFocusListener)
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun buildFocusRequest(): AudioFocusRequest =
             AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(audioAttributes.unwrap() as AudioAttributes)

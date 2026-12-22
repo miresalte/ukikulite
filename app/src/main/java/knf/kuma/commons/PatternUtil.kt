@@ -1,6 +1,6 @@
 package knf.kuma.commons
 
-import android.text.Html
+import androidx.core.text.HtmlCompat
 import android.util.Log
 import java.util.regex.Pattern
 
@@ -8,7 +8,7 @@ import java.util.regex.Pattern
 object PatternUtil {
     @Suppress("DEPRECATION")
     fun fromHtml(html: String): String {
-        return Html.fromHtml(html.r("\\\\u", "\\u").r("\\/", "/"), Html.FROM_HTML_MODE_LEGACY).toString()
+        return HtmlCompat.fromHtml(html.r("\\\\u", "\\u").r("\\/", "/"), HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
     }
 
     fun getRapidLink(link: String): String {

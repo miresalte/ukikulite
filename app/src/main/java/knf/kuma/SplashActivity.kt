@@ -7,12 +7,8 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
 import com.google.android.gms.security.ProviderInstaller
-import com.google.android.ump.ConsentInformation
-import com.google.android.ump.ConsentRequestParameters
-import com.google.android.ump.UserMessagingPlatform
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.achievements.AchievementManager
-import knf.kuma.ads.AdsUtils
 import knf.kuma.ads.SubscriptionReceiver
 import knf.kuma.commons.BypassUtil
 import knf.kuma.commons.DesignUtils
@@ -28,8 +24,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xdroid.toaster.Toaster
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -53,9 +47,7 @@ class SplashActivity : GenericActivity() {
                 finish()
             }
             else -> {
-                lifecycleScope.launch {
-                    showGDPR { startApp() }
-                }
+                startApp()
             }
         }
     }
@@ -76,36 +68,6 @@ class SplashActivity : GenericActivity() {
                     route()
                 }
             }
-        }
-    }
-
-    private suspend fun showGDPR(onFinish: () -> Unit) {
-        val consentInfo = UserMessagingPlatform.getConsentInformation(this)
-        val params = ConsentRequestParameters.Builder().apply {
-            setTagForUnderAgeOfConsent(false)
-        }.build()
-        suspendCoroutine {
-            val ok = { it.resume(true) }
-            consentInfo.requestConsentInfoUpdate(this, params, { ok() }, { ok() })
-        }
-        Log.e("GDPR", "On consent, status: ${consentInfo.consentStatus}, available: ${consentInfo.isConsentFormAvailable}")
-        if (consentInfo.consentStatus == ConsentInformation.ConsentStatus.REQUIRED && consentInfo.isConsentFormAvailable) {
-            val form = suspendCoroutine { continuation ->
-                UserMessagingPlatform.loadConsentForm(this,
-                    {
-                        continuation.resume(it)
-                    },
-                    {
-                        continuation.resume(null)
-                    }
-                )
-            }
-            form?.show(this) {
-                Log.e("GDPR", "On form dismiss, obtained: ${consentInfo.consentStatus == ConsentInformation.ConsentStatus.OBTAINED}")
-                onFinish()
-            }
-        } else {
-            onFinish()
         }
     }
 
@@ -148,7 +110,7 @@ class SplashActivity : GenericActivity() {
                 PrefsUtil.spErrorType = "Error desconocido: ${e.message}"
                 e.printStackTrace()
             }
-            if (!PrefsUtil.isSecurityUpdated && FirebaseCrashlytics.getInstance().didCrashOnPreviousExecution()) {
+            if (!PrefsUtil.isSecurityUpdated) {
                 PrefsUtil.spProtectionEnabled = true
                 Toaster.toastLong("Proteccion de SP reactivada")
 
@@ -165,16 +127,8 @@ class SplashActivity : GenericActivity() {
                 PrefsUtil.alwaysGenerateUA = false
             installSecurityProvider()
             DesignUtils.change(this@SplashActivity, start = false)
-            AdsUtils.remoteConfigs.ensureInitialized().addOnCompleteListener {
-                var initializated = false
-                AdsUtils.setUp(this@SplashActivity) {
-                    if (!initializated) {
-                        initializated = true
-                        startActivity(Intent(this@SplashActivity, DesignUtils.mainClass))
-                        finish()
-                    }
-                }
-            }
+            startActivity(Intent(this@SplashActivity, DesignUtils.mainClass))
+            finish()
         }
     }
 }

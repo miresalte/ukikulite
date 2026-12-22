@@ -4,7 +4,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.R
 import knf.kuma.achievements.AchievementManager
 import knf.kuma.backup.firestore.FirestoreManager
@@ -20,7 +20,7 @@ object Economy {
     val rewardedVideoLiveData = MutableLiveData(PrefsUtil.userRewardedVideoCount)
 
     fun reward(isAdClicked: Boolean = false, baseReward: Int = 1) {
-        doOnUIException(onLog = { FirebaseCrashlytics.getInstance().recordException(it);toast("Error al obtener loli-coins\n${it.message}") }) {
+        doOnUIException(onLog = { CrashLog.recordException(it);toast("Error al obtener loli-coins\n${it.message}") }) {
             val reward = diceOf<Int> {
                 put(baseReward, if (isAdClicked) 80.0 else 90.0)
                 put(baseReward + 1, if (isAdClicked) 15.0 else 8.0)

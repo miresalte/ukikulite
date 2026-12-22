@@ -8,8 +8,7 @@ import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.crashlytics
+import knf.kuma.lite.CrashLog
 import knf.kuma.BottomFragment
 import knf.kuma.R
 import knf.kuma.ads.AdsType
@@ -103,7 +102,7 @@ class HomeFragment : BottomFragment() {
                                 }
                             }
                         } catch (e: Exception) {
-                            Firebase.crashlytics.recordException(e)
+                            CrashLog.recordException(e)
                             lifecycleScope.launch(Dispatchers.Main) {
                                 Toast.makeText(safeContext, "Error al mostrar recientes: ${e.message}", Toast.LENGTH_LONG).show()
                             }

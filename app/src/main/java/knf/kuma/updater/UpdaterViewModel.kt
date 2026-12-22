@@ -7,7 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import knf.kuma.lite.CrashLog
 import com.thin.downloadmanager.DefaultRetryPolicy
 import com.thin.downloadmanager.DownloadRequest
 import com.thin.downloadmanager.DownloadStatusListenerV1
@@ -43,7 +43,7 @@ class UpdaterViewModel : ViewModel() {
                         }
                         Log.e("Update Error", "Code: $errorCode Message: $errorMessage")
                         Toaster.toast("Error al actualizar: $errorMessage")
-                        FirebaseCrashlytics.getInstance().recordException(IllegalStateException("Update failed\nCode: $errorCode Message: $errorMessage"))
+                        CrashLog.recordException(IllegalStateException("Update failed\nCode: $errorCode Message: $errorMessage"))
                     }
 
                     override fun onProgress(downloadRequest: DownloadRequest?, totalBytes: Long, downloadedBytes: Long, progress: Int) {

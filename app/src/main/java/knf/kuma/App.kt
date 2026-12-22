@@ -22,6 +22,7 @@ import knf.kuma.download.DownloadService
 import knf.kuma.jobscheduler.BackUpWork
 import knf.kuma.jobscheduler.RecentsWork
 import knf.kuma.jobscheduler.UpdateWork
+import knf.kuma.lite.ModernRoots
 import knf.kuma.widgets.emision.WEmissionService
 import okhttp3.OkHttp
 
@@ -94,11 +95,12 @@ class App : Application(), Configuration.Provider {
         OkHttp.initialize(this)
         AppCompatDelegate.setDefaultNightMode(PrefsUtil.themeOption.toInt())
         AllSSLOkHttpClient.enableTLS()
+        ModernRoots.install(this)
         BackUpWork.checkInit()
         CastManager.register(this)
         AchievementManager.init(this)
         initAppCoins()
-        createChannels()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) createChannels()
     }
 
     private fun initAppCoins() {
