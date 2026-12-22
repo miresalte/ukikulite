@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en compilaciones de depuracion: permite abrir el reproductor web desde adb para medirlo. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity
+            android:name="knf.kuma.player.WebPlayerActivity"
+            android:exported="true"
+            tools:node="merge" />
+    </application>
+</manifest>

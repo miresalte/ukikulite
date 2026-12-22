@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import knf.kuma.databinding.ActivityBrowserBinding
+import knf.kuma.lite.LiteWebTweaks
 import knf.kuma.lite.LiteWebViewClient
 import org.jetbrains.anko.longToast
 
@@ -36,7 +37,8 @@ class WebPlayerActivity : AppCompatActivity() {
         }
         setContentView(binding.root)
         binding.webview.apply {
-            setBackgroundColor(Color.TRANSPARENT)
+            setBackgroundColor(Color.BLACK)
+            LiteWebTweaks.install(this)
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -66,6 +68,7 @@ class WebPlayerActivity : AppCompatActivity() {
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     binding.loading.isVisible = false
+                    LiteWebTweaks.onPageFinished(view)
                     Log.i("UkikuWeb", "Pagina lista: ${url?.toUri()?.host}")
                 }
             }
