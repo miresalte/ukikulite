@@ -75,7 +75,7 @@ class PlayerHolder(
         audioFocusPlayer = AudioFocusWrapper(
                 audioAttributes,
                 audioManager,
-            LitePlayer.builder(context).build()
+            LitePlayer.build(context)
                         .also { player ->
                             playerView.player = player
                         }

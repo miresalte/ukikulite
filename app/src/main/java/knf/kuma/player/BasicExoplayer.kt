@@ -117,7 +117,7 @@ class BasicExoplayer : AppCompatActivity(), Player.Listener {
             SSLSkipper.skip()
             lifecycleScope.launch(Dispatchers.Main) {
                 find<TextView>(R.id.video_title).text = intent.getStringExtra("title")
-                exoPlayer = LitePlayer.builder(this@BasicExoplayer).build()
+                exoPlayer = LitePlayer.build(this@BasicExoplayer)
                 binding.player.player = exoPlayer
                 exoPlayer?.addListener(this@BasicExoplayer)
                 addMedia(exoPlayer, intent)
